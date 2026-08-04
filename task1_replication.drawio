@@ -1,0 +1,103 @@
+<mxfile host="Electron" modified="2026-08-04T22:50:00.000Z" agent="Antigravity" version="24.6.4" type="device">
+  <diagram name="Page-1" id="replication-diagram">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Application Node -->
+        <mxCell id="api" value="pymongo-api" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1f5fe;strokeColor=#0288d1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="530" y="30" width="120" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Router Node -->
+        <mxCell id="mongos" value="mongos&#xa;(Query Router)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9c4;strokeColor=#fbc02d;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="520" y="140" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Config Server Replica Set -->
+        <mxCell id="cfg1" value="configSrv1&#xa;(Primary)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#f1f8e9;strokeColor=#7cb342;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="160" y="240" width="80" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="cfg2" value="configSrv2&#xa;(Secondary)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#f1f8e9;strokeColor=#7cb342;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="350" width="80" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="cfg3" value="configSrv3&#xa;(Secondary)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#f1f8e9;strokeColor=#7cb342;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="260" y="350" width="80" height="85" as="geometry" />
+        </mxCell>
+        
+        <!-- Shard 1 Replica Set -->
+        <mxCell id="s1_1" value="shard1-1&#xa;(Primary)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffe0b2;strokeColor=#f57c00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="460" y="240" width="80" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_2" value="shard1-2&#xa;(Secondary)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffe0b2;strokeColor=#f57c00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="360" y="350" width="80" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_3" value="shard1-3&#xa;(Secondary)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffe0b2;strokeColor=#f57c00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="560" y="350" width="80" height="85" as="geometry" />
+        </mxCell>
+        
+        <!-- Shard 2 Replica Set -->
+        <mxCell id="s2_1" value="shard2-1&#xa;(Primary)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffe0b2;strokeColor=#f57c00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="760" y="240" width="80" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_2" value="shard2-2&#xa;(Secondary)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffe0b2;strokeColor=#f57c00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="660" y="350" width="80" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_3" value="shard2-3&#xa;(Secondary)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffe0b2;strokeColor=#f57c00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="860" y="350" width="80" height="85" as="geometry" />
+        </mxCell>
+        
+        <!-- App Connections -->
+        <mxCell id="edge1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;" edge="1" parent="1" source="api" target="mongos">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <!-- Router Connections to Primaries -->
+        <mxCell id="edge_cfg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;dashed=1;" edge="1" parent="1" source="mongos" target="cfg1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_s1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;" edge="1" parent="1" source="mongos" target="s1_1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_s2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;" edge="1" parent="1" source="mongos" target="s2_1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <!-- Internal Replication Links (Bi-directional dashed arrows) -->
+        <!-- configRS -->
+        <mxCell id="rep_cfg1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;arrows=2;endArrow=classic;startArrow=classic;strokeWidth=1;dashed=1;" edge="1" parent="1" source="cfg1" target="cfg2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rep_cfg2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;arrows=2;endArrow=classic;startArrow=classic;strokeWidth=1;dashed=1;" edge="1" parent="1" source="cfg1" target="cfg3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rep_cfg3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;arrows=2;endArrow=classic;startArrow=classic;strokeWidth=1;dashed=1;" edge="1" parent="1" source="cfg2" target="cfg3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <!-- shard1RS -->
+        <mxCell id="rep_s1_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;arrows=2;endArrow=classic;startArrow=classic;strokeWidth=1;dashed=1;" edge="1" parent="1" source="s1_1" target="s1_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rep_s1_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;arrows=2;endArrow=classic;startArrow=classic;strokeWidth=1;dashed=1;" edge="1" parent="1" source="s1_1" target="s1_3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rep_s1_3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;arrows=2;endArrow=classic;startArrow=classic;strokeWidth=1;dashed=1;" edge="1" parent="1" source="s1_2" target="s1_3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <!-- shard2RS -->
+        <mxCell id="rep_s2_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;arrows=2;endArrow=classic;startArrow=classic;strokeWidth=1;dashed=1;" edge="1" parent="1" source="s2_1" target="s2_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rep_s2_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;arrows=2;endArrow=classic;startArrow=classic;strokeWidth=1;dashed=1;" edge="1" parent="1" source="s2_1" target="s2_3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rep_s2_3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;arrows=2;endArrow=classic;startArrow=classic;strokeWidth=1;dashed=1;" edge="1" parent="1" source="s2_2" target="s2_3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
