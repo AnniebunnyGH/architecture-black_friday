@@ -23,6 +23,8 @@
 
 ## Этап 1. Шардирование MongoDB (Повышение производительности)
 
+* Файл диаграммы: [task1_sharding.drawio](file:///c:/Users/kosty/Desktop/yandex%20courses/4/architecture-black_friday/task1_sharding.drawio)
+
 На этом этапе мы разделяем данные на два шарда для распределения нагрузки на чтение и запись.
 Компоненты:
 * **pymongo-api** — инстанс нашего приложения.
@@ -68,6 +70,8 @@ graph TD
 ---
 
 ## Этап 2. Шардирование + Репликация MongoDB (Повышение отказоустойчивости)
+
+* Файл диаграммы: [task1_replication.drawio](file:///c:/Users/kosty/Desktop/yandex%20courses/4/architecture-black_friday/task1_replication.drawio)
 
 Чтобы защитить систему от сбоев, для каждого шарда и для сервера конфигурации настраивается репликация (Replica Set). В каждой группе репликации используется по 3 инстанса (1 Primary для записи и 2 Secondary для отказоустойчивости и чтения).
 
@@ -128,6 +132,8 @@ graph TD
 ---
 
 ## Этап 3. Шардирование + Репликация + Кеширование (Итоговое планирование)
+
+* Файл диаграммы: [task1_caching.drawio](file:///c:/Users/kosty/Desktop/yandex%20courses/4/architecture-black_friday/task1_caching.drawio)
 
 Для снижения нагрузки на СУБД MongoDB и уменьшения задержки при частых запросах на чтение (например, списка товаров) добавляется кэширующий слой на базе **Redis**.
 
