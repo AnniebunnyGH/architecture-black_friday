@@ -196,3 +196,121 @@ graph TD
     style s1_1 fill:#ffe0b2,stroke:#f57c00,stroke-width:2px
     style s2_1 fill:#ffe0b2,stroke:#f57c00,stroke-width:2px
 ```
+
+---
+
+## Этап 4. Горизонтальное масштабирование, API Gateway и Service Discovery (Consul)
+
+* Файл диаграммы: [task5_service_discovery.drawio](file:///c:/Users/kosty/Desktop/yandex%20courses/4/architecture-black_friday/task5_service_discovery.drawio)
+
+На этом этапе мы добавляем горизонтальное масштабирование бэкенда (`pymongo-api`), балансировку трафика через API Gateway и динамическое обнаружение инстансов с помощью Consul.
+
+Схема работы:
+1. Запросы клиентов поступают на **API Gateway**.
+2. **API Gateway** запрашивает у **Consul** адреса здоровых инстансов приложения (или его конфигурация динамически обновляется на основе данных из Consul).
+3. Запросы балансируются по нескольким инстансам приложения (`pymongo-api-1`, `pymongo-api-2`, `pymongo-api-3`).
+4. Инстансы приложения при запуске автоматически регистрируются в **Consul** и отправляют Heartbeat (проверки здоровья).
+5. Инстансы работают с единым кэшем **Redis** и обращаются к MongoDB кластеру через маршрутизатор **mongos**.
+
+```mermaid
+graph TD
+    subgraph "External Clients (Клиенты)"
+        client1["Client 1"]
+        client2["Client 2"]
+    end
+
+    subgraph "Routing & Load Balancing (Балансировка)"
+        apigw["API Gateway (e.g., Nginx / Traefik)"]
+    end
+
+    subgraph "Service Discovery (Обнаружение сервисов)"
+        consul1["Consul Server 1 (Leader)"]
+        consul2["Consul Server 2 (Follower)"]
+        consul3["Consul Server 3 (Follower)"]
+        consul1 <--> consul2
+        consul2 <--> consul3
+        consul3 <--> consul1
+    end
+
+    subgraph "Application Layer (Горизонтальное масштабирование)"
+        api1["pymongo-api-1"]
+        api2["pymongo-api-2"]
+        api3["pymongo-api-3"]
+    end
+
+    subgraph "Cache Layer (Кеширование)"
+        redis["redis (Cache Store)"]
+    end
+
+    subgraph "Database Routing Layer"
+        mongos["mongos (Query Router)"]
+    end
+
+    subgraph "Config Server Replica Set (configRS)"
+        cfg1["configSrv1 (Primary)"]
+        cfg2["configSrv2 (Secondary)"]
+        cfg3["configSrv3 (Secondary)"]
+        cfg1 <--> cfg2
+        cfg2 <--> cfg3
+        cfg3 <--> cfg1
+    end
+
+    subgraph "Shard 1 Replica Set (shard1RS)"
+        s1_1["shard1-1 (Primary)"]
+        s1_2["shard1-2 (Secondary)"]
+        s1_3["shard1-3 (Secondary)"]
+        s1_1 <--> s1_2
+        s1_2 <--> s1_3
+        s1_3 <--> s1_1
+    end
+
+    subgraph "Shard 2 Replica Set (shard2RS)"
+        s2_1["shard2-1 (Primary)"]
+        s2_2["shard2-2 (Secondary)"]
+        s2_3["shard2-3 (Secondary)"]
+        s2_1 <--> s2_2
+        s2_2 <--> s2_3
+        s2_3 <--> s2_1
+    end
+
+    %% Взаимодействие
+    client1 -->|HTTP запросы| apigw
+    client2 -->|HTTP запросы| apigw
+
+    apigw -.->|1. Динамическое получение адресов инстансов| consul1
+    apigw -->|2. Балансировка трафика| api1
+    apigw -->|2. Балансировка трафика| api2
+    apigw -->|2. Балансировка трафика| api3
+
+    api1 -->|Регистрация и Health Check| consul1
+    api2 -->|Регистрация и Health Check| consul2
+    api3 -->|Регистрация и Health Check| consul3
+
+    api1 -->|Проверка / Запись кэша| redis
+    api2 -->|Проверка / Запись кэша| redis
+    api3 -->|Проверка / Запись кэша| redis
+
+    api1 -->|Запросы к MongoDB| mongos
+    api2 -->|Запросы к MongoDB| mongos
+    api3 -->|Запросы к MongoDB| mongos
+
+    mongos -.->|Поиск метаданных| cfg1
+    mongos -->|Маршрутизация| s1_1
+    mongos -->|Маршрутизация| s2_1
+
+    style client1 fill:#eceff1,stroke:#607d8b,stroke-width:1px
+    style client2 fill:#eceff1,stroke:#607d8b,stroke-width:1px
+    style apigw fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style consul1 fill:#efebe9,stroke:#4e342e,stroke-width:2px
+    style consul2 fill:#efebe9,stroke:#4e342e,stroke-width:2px
+    style consul3 fill:#efebe9,stroke:#4e342e,stroke-width:2px
+    style api1 fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
+    style api2 fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
+    style api3 fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
+    style redis fill:#ffebee,stroke:#c62828,stroke-width:2px
+    style mongos fill:#fff9c4,stroke:#fbc02d,stroke-width:2px
+    style cfg1 fill:#f1f8e9,stroke:#7cb342,stroke-width:2px
+    style s1_1 fill:#ffe0b2,stroke:#f57c00,stroke-width:2px
+    style s2_1 fill:#ffe0b2,stroke:#f57c00,stroke-width:2px
+```
+
